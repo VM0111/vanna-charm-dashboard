@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Alpha Insight — Vanna × Charm — Mechanika Hedgingu Market Makerów (ES/SPX)</title>
+<meta name="description" content="Alpha Insight — edukacyjna symulacja mechaniki hedgingu market makerów: Vanna, Charm i GEX na indeksie ES/SPX." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#070b14;
+    --bg-2:#0a1020;
+    --panel:#0e1626;
+    --panel-2:#111c30;
+    --border:#1d2940;
+    --border-soft:#162033;
+    --text:#e7ecf5;
+    --muted:#8b97ad;
+    --muted-2:#6b7689;
+    --green:#22c55e;
+    --green-soft:rgba(34,197,94,.14);
+    --red:#ef4444;
+    --red-soft:rgba(239,68,68,.14);
+    --amber:#f59e0b;
+    --amber-soft:rgba(245,158,11,.14);
+    --cyan:#38bdf8;
+    --violet:#818cf8;
+    --slate-soft:rgba(139,151,173,.14);
+    --shadow:0 14px 40px -18px rgba(0,0,0,.8);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:
+      radial-gradient(1100px 600px at 12% -8%, rgba(56,189,248,.10), transparent 60%),
+      radial-gradient(1000px 620px at 92% -4%, rgba(129,140,248,.12), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 22px 64px}
+
+  /* ---------- Header ---------- */
+  header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+  .brand{display:flex;flex-direction:column;gap:8px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+  h1{
+    margin:0;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15;
+    background:linear-gradient(92deg,#fff 0%,#cfe6ff 38%,#a9b6ff 100%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  h1 .accent{
+    background:linear-gradient(92deg,var(--cyan),var(--violet));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  h1 .ti{-webkit-text-fill-color:initial;background:none}
+  .subtitle{color:var(--muted);font-size:14.5px;max-width:640px}
+  .brandmark{display:flex;align-items:center;gap:11px;margin-bottom:2px}
+  .brandmark .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--cyan),var(--violet));display:flex;align-items:center;justify-content:center;color:#06101f;font-weight:800;font-size:19px;box-shadow:0 6px 18px -6px rgba(56,189,248,.6)}
+  .brandmark .wordmark{font-size:19px;font-weight:800;letter-spacing:-.01em;color:#fff}
+  .brandmark .wordmark span{background:linear-gradient(92deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .owner-badge{
+    display:inline-flex;align-items:center;gap:9px;padding:9px 14px;border-radius:999px;
+    background:linear-gradient(135deg,rgba(56,189,248,.16),rgba(129,140,248,.16));
+    border:1px solid rgba(129,140,248,.35);font-size:12.5px;font-weight:600;color:#dbe6ff;white-space:nowrap;
+  }
+  .owner-badge .ring{width:8px;height:8px;border-radius:50%;background:var(--violet);box-shadow:0 0 10px var(--violet)}
+
+  /* ---------- Scenario tabs ---------- */
+  .scenarios{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:22px}
+  .scn{
+    cursor:pointer;text-align:left;border:1px solid var(--border);background:linear-gradient(180deg,var(--panel),var(--bg-2));
+    border-radius:14px;padding:14px 16px;color:var(--text);transition:.18s ease;position:relative;overflow:hidden;
+  }
+  .scn:hover{border-color:#2a3a5c;transform:translateY(-1px)}
+  .scn .emoji{font-size:20px}
+  .scn .scn-name{font-weight:700;font-size:14.5px;margin-top:6px}
+  .scn .scn-sub{font-size:12px;color:var(--muted-2);margin-top:2px}
+  .scn[aria-selected="true"]{
+    border-color:transparent;
+    background:linear-gradient(180deg,rgba(56,189,248,.16),rgba(129,140,248,.10));
+    box-shadow:inset 0 0 0 1px rgba(129,140,248,.5),0 10px 30px -16px rgba(56,189,248,.7);
+  }
+  .scn[aria-selected="true"]::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--cyan),var(--violet))}
+  .scn.live{border-color:rgba(239,68,68,.32)}
+  .scn.live .emoji{filter:drop-shadow(0 0 6px rgba(239,68,68,.85))}
+  .scn.live[aria-selected="true"]{background:linear-gradient(180deg,rgba(239,68,68,.16),rgba(245,158,11,.07));box-shadow:inset 0 0 0 1px rgba(239,68,68,.5),0 10px 30px -16px rgba(239,68,68,.6)}
+  .scn.live[aria-selected="true"]::after{background:linear-gradient(180deg,var(--red),var(--amber))}
+
+  /* ---------- KPI row ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:22px}
+  .kpi{background:linear-gradient(180deg,var(--panel),var(--bg-2));border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+  .kpi .k-label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)}
+  .kpi .k-value{font-size:16px;font-weight:700;margin-top:7px}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600}
+  .pill.green{background:var(--green-soft);color:#7ff0a8;border:1px solid rgba(34,197,94,.3)}
+  .pill.red{background:var(--red-soft);color:#ffa0a0;border:1px solid rgba(239,68,68,.3)}
+  .pill.amber{background:var(--amber-soft);color:#ffce7a;border:1px solid rgba(245,158,11,.3)}
+  .pill.violet{background:rgba(129,140,248,.14);color:#c2c9ff;border:1px solid rgba(129,140,248,.32)}
+  .pill.cyan{background:rgba(56,189,248,.14);color:#a9e0ff;border:1px solid rgba(56,189,248,.3)}
+  .pill.slate{background:var(--slate-soft);color:#c3ccdc;border:1px solid rgba(139,151,173,.28)}
+
+  /* ---------- Generic panel ---------- */
+  .panel{background:linear-gradient(180deg,var(--panel),var(--bg-2));border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .section-title{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700;margin:34px 0 16px}
+  .section-title .ic{font-size:18px}
+  .section-title .hint{font-size:12.5px;color:var(--muted-2);font-weight:500;margin-left:auto}
+
+  /* ---------- Charts grid ---------- */
+  .charts{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .chart-card{padding:18px 18px 14px}
+  .chart-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
+  .chart-title{font-size:15px;font-weight:700}
+  .chart-desc{font-size:12.5px;color:var(--muted);margin:2px 0 10px;min-height:34px}
+  .chart-box{position:relative;height:268px}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+  /* ---------- Sequence ---------- */
+  .sequence{padding:20px}
+  .seq-track{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:14px}
+  .seq-step{position:relative;padding:0 14px}
+  .seq-step:not(:last-child)::after{content:"";position:absolute;top:13px;right:-2px;width:calc(100% - 26px);height:2px;left:auto;
+    background:linear-gradient(90deg,rgba(129,140,248,.55),rgba(56,189,248,.15));transform:translateX(50%)}
+  .seq-node{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;
+    background:linear-gradient(135deg,var(--cyan),var(--violet));color:#06101f;position:relative;z-index:2}
+  .seq-text{font-size:12.5px;color:var(--muted);margin-top:10px}
+
+  /* ---------- Rule cards ---------- */
+  .rules{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .rule{border:1px solid var(--border);border-radius:14px;padding:16px 18px;background:var(--panel-2);position:relative;overflow:hidden}
+  .rule::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px}
+  .rule.green::before{background:var(--green)}
+  .rule.red::before{background:var(--red)}
+  .rule.amber::before{background:var(--amber)}
+  .rule.violet::before{background:var(--violet)}
+  .rule.cyan::before{background:var(--cyan)}
+  .rule .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:6px;margin-bottom:9px}
+  .rule.green .tag{background:var(--green-soft);color:#7ff0a8}
+  .rule.red .tag{background:var(--red-soft);color:#ffa0a0}
+  .rule.amber .tag{background:var(--amber-soft);color:#ffce7a}
+  .rule.violet .tag{background:rgba(129,140,248,.16);color:#c2c9ff}
+  .rule.cyan .tag{background:rgba(56,189,248,.16);color:#a9e0ff}
+  .rule p{margin:0;font-size:13.5px;color:#cdd6e6}
+
+  /* ---------- Matrix table ---------- */
+  .matrix{overflow:hidden;border-radius:var(--radius)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  thead th{text-align:left;padding:14px 16px;background:var(--panel-2);color:#cdd6e6;font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--border)}
+  tbody td{padding:14px 16px;border-bottom:1px solid var(--border-soft);vertical-align:top;color:#cdd6e6}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:rgba(56,189,248,.04)}
+  td.cond{font-weight:600;color:#fff}
+  .chip{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600;margin-right:5px}
+  .chip.pos{background:var(--green-soft);color:#7ff0a8}
+  .chip.neg{background:var(--red-soft);color:#ffa0a0}
+  .chip.warn{background:var(--amber-soft);color:#ffce7a}
+
+  /* ---------- Footer ---------- */
+  footer{margin-top:40px;padding-top:22px;border-top:1px solid var(--border-soft);color:var(--muted-2);font-size:12.5px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .disclaimer{background:var(--amber-soft);border:1px solid rgba(245,158,11,.3);color:#ffd79a;border-radius:12px;padding:12px 16px;font-size:12.5px;margin-top:18px}
+
+  @media(max-width:880px){
+    .scenarios{grid-template-columns:repeat(2,1fr)}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .charts{grid-template-columns:1fr}
+    .rules{grid-template-columns:1fr}
+    .seq-track{grid-template-columns:1fr;gap:14px}
+    .seq-step:not(:last-child)::after{display:none}
+    h1{font-size:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="brandmark"><span class="logo">α</span><span class="wordmark">Alpha<span>&nbsp;Insight</span></span></div>
+      <span class="eyebrow"><span class="dot"></span> Symulacja edukacyjna · ES / SPX</span>
+      <h1><span class="ti">📊</span> Vanna <span class="accent">×</span> Charm — Mechanika Hedgingu Market Makerów</h1>
+      <p class="subtitle">Jak market maker musi mechanicznie hedgować pozycje opcyjne przy zmianie ceny i zmienności (IV) oraz wraz z upływem czasu do wygaśnięcia. Przełączaj scenariusze, by zobaczyć reakcję Vanny, Charmu i GEX.</p>
+    </div>
+    <span class="owner-badge"><span class="ring"></span> Vanna · Charm · GEX</span>
+  </header>
+
+  <!-- Scenario tabs -->
+  <div class="scenarios" id="scenarios" role="tablist" aria-label="Scenariusze rynkowe"></div>
+
+  <!-- KPI row -->
+  <div class="kpis" id="kpis"></div>
+
+  <!-- Charts -->
+  <div class="section-title"><span class="ic">📈</span> Wizualizacje mechaniki <span class="hint">aktualizują się przy zmianie scenariusza</span></div>
+  <div class="charts">
+    <div class="panel chart-card">
+      <div class="chart-head"><div class="chart-title">Cena ES × Strefy Vanny</div></div>
+      <div class="chart-desc">Zielone kropki = poziomy gdzie MM generuje presję kupna (wsparcie). Czerwone = presja sprzedaży (opór). Vanna zmienia znak przy kluczowych strikes.</div>
+      <div class="chart-box"><canvas id="chartVanna"></canvas></div>
+      <div class="legend">
+        <span><i style="background:#38bdf8"></i> Cena ES</span>
+        <span><i style="background:#22c55e"></i> Wsparcie (MM kupuje)</span>
+        <span><i style="background:#ef4444"></i> Opór (MM sprzedaje)</span>
+      </div>
+    </div>
+
+    <div class="panel chart-card">
+      <div class="chart-head"><div class="chart-title">Charm = Zanik Gammy w Czasie</div></div>
+      <div class="chart-desc">Charm mierzy jak szybko gamma maleje z upływem czasu. ATM: gamma rośnie dramatycznie przy wygaśnięciu → amplifikacja ruchów. OTM: gamma zanika szybko.</div>
+      <div class="chart-box"><canvas id="chartCharm"></canvas></div>
+      <div class="legend">
+        <span><i style="background:#f59e0b"></i> ATM — charm rośnie przy expiry</span>
+        <span><i style="background:#818cf8"></i> OTM — charm zanika</span>
+        <span><i style="background:#38bdf8"></i> Aktualny DTE</span>
+      </div>
+    </div>
+
+    <div class="panel chart-card">
+      <div class="chart-head"><div class="chart-title">Presja Hedgingu MM (Buy / Sell)</div></div>
+      <div class="chart-desc">Jak MM musi hedgować przy ruchu ceny + zmianie IV (Vanna) oraz przy upływie czasu (Charm). Kluczowe: MM nie spekuluje — reaguje mechanicznie na greeki portfela.</div>
+      <div class="chart-box"><canvas id="chartPressure"></canvas></div>
+      <div class="legend">
+        <span><i style="background:#22c55e"></i> Buy pressure (MM kupuje)</span>
+        <span><i style="background:#ef4444"></i> Sell pressure (MM sprzedaje)</span>
+      </div>
+    </div>
+
+    <div class="panel chart-card">
+      <div class="chart-head"><div class="chart-title">Cena vs Poziomy GEX (Gamma Magnes)</div></div>
+      <div class="chart-desc">Poziomy GEX max działają jak magnesy — przy dodatnim GEX rynek jest do nich przyciągany. Przy ujemnym GEX te same poziomy stają się punktami akceleracji.</div>
+      <div class="chart-box"><canvas id="chartGex"></canvas></div>
+      <div class="legend">
+        <span><i style="background:#38bdf8"></i> Cena ES</span>
+        <span><i style="background:#818cf8"></i> Strefa GEX Max (magnes)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sequence -->
+  <div class="section-title"><span class="ic">🎬</span> Sekwencja wydarzeń <span class="hint" id="seqHint"></span></div>
+  <div class="panel sequence">
+    <div id="seqTitle" style="font-weight:700;font-size:14.5px"></div>
+    <div class="seq-track" id="seqTrack"></div>
+  </div>
+
+  <!-- Vanna rules -->
+  <div class="section-title"><span class="ic">🎯</span> Vanna — Praktyczne Reguły Tradingowe</div>
+  <div class="rules">
+    <div class="rule red"><span class="tag">Opór</span><p>ES rośnie + IV spada → vanna od calls (powyżej spot) → MM musi <b>sprzedać</b> delta hedge → presja sprzedaży hamuje rally. Szczególnie silna przy dużym OI callów.</p></div>
+    <div class="rule green"><span class="tag">Wsparcie</span><p>ES spada + IV rośnie → vanna od putów (poniżej spot) → MM <b>kupuje</b> futures by hedgować → presja kupna tworzy wsparcie. Efekt „soft landing" na kluczowych strikach.</p></div>
+    <div class="rule violet"><span class="tag">Flip</span><p>Zmiana znaku vanny = poziom gdzie charakter zmienia się z presji kupna na sprzedaż (lub odwrotnie). To potencjalny punkt odwrócenia lub akceleracji — zależy od GEX.</p></div>
+    <div class="rule cyan"><span class="tag">Uwaga</span><p>Efekt vanny jest najsilniejszy gdy IV jest wysoka (po newsach, FOMC) i zaczyna opadać. „Vanna rally" = rynek rośnie mechanicznie, bo MM musi kupować.</p></div>
+  </div>
+
+  <!-- Charm rules -->
+  <div class="section-title"><span class="ic">⏰</span> Charm — Praktyczne Reguły Tradingowe</div>
+  <div class="rules">
+    <div class="rule red"><span class="tag">Uwaga</span><p>1–3 DTE (dni do wygaśnięcia) → charm ATM gwałtownie rośnie → amplifikowane wahania intraday. Nie handluj małych ruchów — spodziewaj się 50–100 pkt ES w krótkim czasie.</p></div>
+    <div class="rule amber"><span class="tag">Środa / Piątek</span><p>Tygodniowe expiry SPX → charm gwałtownie rośnie → MM agresywnie broni/atakuje ATM strike. Przyciąganie ceny do strike (GEX dodatni) lub przebicie z przyspieszeniem (GEX ujemny).</p></div>
+    <div class="rule green"><span class="tag">Szansa</span><p>Charm + ujemny GEX = idealne środowisko dla trendu. MM nie wygasza ruchów + zanik gammy amplifikuje każdy tick. Podążanie za trendem działa najlepiej.</p></div>
+    <div class="rule cyan"><span class="tag">Konsolidacja</span><p>Charm + dodatni GEX = rynek przyciągany do strike. Hedging MM wygasza ruchy. Strategia: powrót do średniej, ciasny zakres, gra przeciwko ekstremalnym ruchom.</p></div>
+  </div>
+
+  <!-- Matrix -->
+  <div class="section-title"><span class="ic">📋</span> Matryca Decyzyjna: GEX × Vanna × Charm</div>
+  <div class="panel matrix">
+    <table>
+      <thead><tr><th>Warunki</th><th>Charakter rynku</th><th>MM akcja</th><th>Strategia</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="cond"><span class="chip pos">+GEX</span> Vanna sell above</td>
+          <td>Silna konsolidacja</td>
+          <td>MM wygasza ruchy + sprzedaje przy rally</td>
+          <td>Graj przeciwko rally, sprzedawaj opór, ciasny zakres</td>
+        </tr>
+        <tr>
+          <td class="cond"><span class="chip neg">−GEX</span> Vanna buy below</td>
+          <td>Amplifikowane spadki</td>
+          <td>MM wzmacnia trend + kupuje nisko</td>
+          <td>Podążaj za trendem, szerokie stopy, nie graj pod odbicie</td>
+        </tr>
+        <tr>
+          <td class="cond"><span class="chip warn">Wysoki Charm</span> 1–3 DTE <span class="chip pos">+GEX</span></td>
+          <td>Przyciąganie do strike ATM</td>
+          <td>MM broni poziomu agresywnie</td>
+          <td>Powrót do średniej, scalp od poziomów</td>
+        </tr>
+        <tr>
+          <td class="cond"><span class="chip warn">Wysoki Charm</span> 1–3 DTE <span class="chip neg">−GEX</span></td>
+          <td>Eksplozja + trend</td>
+          <td>MM hedguje po breakout → wzmacnia</td>
+          <td>Breakout trade, szerokie cele, nie graj pod odwrócenie</td>
+        </tr>
+        <tr>
+          <td class="cond">Vanna flip level + blisko expiry</td>
+          <td>Punkt zwrotny</td>
+          <td>MM zmienia kierunek hedgingu</td>
+          <td>Kluczowy poziom — obserwuj pod kątem odwrócenia</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="disclaimer">⚠️ <b>Materiał wyłącznie edukacyjny.</b> Scenariusze edukacyjne używają danych symulowanych; tryb „Na żywo” korzysta z opóźnionych (~15 min) publicznych danych opcji SPX z CBOE, a ekspozycje to przybliżenie (uproszczona konwencja dealera). Nie stanowi porady inwestycyjnej, rekomendacji ani zachęty do zawierania transakcji.</div>
+
+  <footer>
+    <span>Alpha Insight — dashboard mechaniki Vanna × Charm. Edukacja: dane symulowane · Na żywo: CBOE (opóźnione).</span>
+    <span id="year"></span>
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   DANE SCENARIUSZY
+   ============================================================ */
+const SCENARIOS = {
+  normalny: {
+    emoji:"📈", name:"Normalny rynek", sub:"range bound",
+    kpi:{
+      vanna:["Neutralny","slate"], charm:["Niski","slate"],
+      mm:["Hedging pasywny","slate"], rynek:["Range bound","cyan"]
+    },
+    levels:{ sup:5490, res:5512, gex:5500 }, gexSign:"+",
+    seqTitle:"Scenariusz: Normalny — rynek w zakresie 5490–5512",
+    seq:[
+      "ES oscyluje w zakresie 5490–5512",
+      "Vanna neutralna — brak kierunkowego flow",
+      "Charm niski — gamma stabilna w czasie",
+      "MM hedguje pasywnie, wygasza ekstremy",
+      "Rynek wraca do średniej (mean revert)"
+    ],
+    dteMark:6
+  },
+  rally: {
+    emoji:"🚀", name:"Rally", sub:"ES rośnie, IV spada",
+    kpi:{
+      vanna:["Sell / opór","red"], charm:["Rosnący","amber"],
+      mm:["Sprzedaje delta hedge","red"], rynek:["Rally hamowane","amber"]
+    },
+    levels:{ sup:5505, res:5540, gex:5540 }, gexSign:"+",
+    seqTitle:"Scenariusz: Sekwencja przy Rally ES 5500 → 5540",
+    seq:[
+      "ES rośnie 5500 → 5540",
+      "IV spada (vol crush po ruchu)",
+      "Vanna od calls → MM sprzedaje delta hedge",
+      "Presja sprzedaży hamuje rally (opór)",
+      "Dodatni GEX przyciąga cenę do strike"
+    ],
+    dteMark:5
+  },
+  dump: {
+    emoji:"📉", name:"Dump", sub:"ES spada, IV rośnie",
+    kpi:{
+      vanna:["Buy / wsparcie","green"], charm:["Rosnący","amber"],
+      mm:["Kupuje futures hedge","green"], rynek:["Soft landing","green"]
+    },
+    levels:{ sup:5462, res:5508, gex:5470 }, gexSign:"−",
+    seqTitle:"Scenariusz: Sekwencja przy Dump ES 5510 → 5462",
+    seq:[
+      "ES spada 5510 → 5462",
+      "IV rośnie (wzrost popytu na puty)",
+      "Vanna od putów → MM kupuje futures",
+      "Presja kupna tworzy wsparcie (soft landing)",
+      "Jeśli GEX ujemny → akceleracja spadku"
+    ],
+    dteMark:4
+  },
+  expiry: {
+    emoji:"⏰", name:"Blisko wygaśnięcia", sub:"1–3 DTE",
+    kpi:{
+      vanna:["Zmienna / flip","violet"], charm:["Ekstremalny","red"],
+      mm:["Obrona ATM / amplifikacja","amber"], rynek:["Pinning lub eksplozja","violet"]
+    },
+    levels:{ sup:5472, res:5528, gex:5500 }, gexSign:"+",
+    seqTitle:"Scenariusz: Blisko wygaśnięcia (1–3 DTE)",
+    seq:[
+      "1–3 DTE — charm ATM gwałtownie rośnie",
+      "Gamma ATM eksploduje → amplifikacja ruchów",
+      "MM agresywnie broni/atakuje ATM strike",
+      "Dodatni GEX → pinning ceny do strike",
+      "Ujemny GEX → przebicie z przyspieszeniem"
+    ],
+    dteMark:1
+  }
+};
+
+/* ============================================================
+   GENERATORY DANYCH (deterministyczne, symulowane)
+   ============================================================ */
+const N = 26;                       // liczba punktów sesji
+const BASE = 5500;
+
+function timeLabels(){
+  const out=[]; let mins=9*60+30;
+  for(let i=0;i<N;i++){ const h=Math.floor(mins/60), m=mins%60;
+    out.push(String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")); mins+=15; }
+  return out;
+}
+const TIMES = timeLabels();
+
+function esPath(key){
+  const out=[];
+  for(let i=0;i<N;i++){
+    const t=i/(N-1); let v=BASE;
+    if(key==="normalny") v=BASE + Math.sin(t*Math.PI*3)*11 + Math.sin(t*Math.PI*7)*3.2;
+    else if(key==="rally") v=BASE + t*40 - Math.sin(t*Math.PI*4)*4.5;
+    else if(key==="dump") v=BASE + 6 - t*48 + Math.sin(t*Math.PI*4)*5;
+    else if(key==="expiry") v=BASE + Math.sin(t*Math.PI*5)*34*(1-0.55*t) + Math.sin(t*Math.PI*11)*8.5;
+    out.push(Math.round(v*10)/10);
+  }
+  return out;
+}
+
+// Punkty stref Vanny: zielone tam gdzie cena dotyka wsparcia, czerwone przy oporze
+function vannaTouches(price, lvl){
+  const sup=[], res=[];
+  price.forEach((v,i)=>{
+    sup.push(Math.abs(v-lvl.sup)<=2.4 ? v : null);
+    res.push(Math.abs(v-lvl.res)<=2.4 ? v : null);
+  });
+  return {sup,res};
+}
+
+// Charm: ATM rośnie przy expiry, OTM zanika  (DTE 10 -> 0)
+const DTE = [10,9,8,7,6,5,4,3,2,1,0];
+const CHARM_ATM = [0.30,0.36,0.43,0.52,0.64,0.82,1.08,1.55,2.35,3.65,5.10];
+const CHARM_OTM = [1.48,1.55,1.60,1.56,1.45,1.30,1.06,0.80,0.52,0.30,0.13];
+
+// Presja hedgingu MM po poziomach cenowych (diverging)
+const LEVELS = [5460,5470,5480,5490,5500,5510,5520,5530,5540,5550];
+function pressure(key){
+  return LEVELS.map(l=>{
+    let base=(BASE-l)/8;            // dodatnie poniżej spot (buy), ujemne powyżej (sell)
+    if(key==="rally")  base = -Math.max(0,(l-5505))/6 + Math.max(0,(5505-l))/16;
+    else if(key==="dump") base =  Math.max(0,(5505-l))/5 - Math.max(0,(l-5508))/16;
+    else if(key==="expiry") base = base*1.9;
+    else base = base*0.8;
+    return Math.round(base*100)/100;
+  });
+}
+
+// GEX magnes: linia magnesu (płaska) na poziomie gex
+function gexLevel(key){ const g=SCENARIOS[key].levels.gex; return TIMES.map(()=>g); }
+
+/* ============================================================
+   RENDEROWANIE WYKRESÓW
+   ============================================================ */
+Chart.defaults.color = "#8b97ad";
+Chart.defaults.font.family = "'Inter',sans-serif";
+Chart.defaults.font.size = 11;
+
+const charts = {};
+const grid = "rgba(255,255,255,.05)";
+const baseScales = (yTitle)=>({
+  x:{ grid:{color:grid}, ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:8} },
+  y:{ grid:{color:grid}, title:{display:!!yTitle,text:yTitle,color:"#6b7689"} }
+});
+const noLegend = { plugins:{ legend:{display:false} }, maintainAspectRatio:false, responsive:true,
+  interaction:{intersect:false,mode:"index"},
+  plugins_tooltip:true };
+const tooltipStyle = { backgroundColor:"#0a1020", borderColor:"#1d2940", borderWidth:1, titleColor:"#e7ecf5", bodyColor:"#cdd6e6", padding:10, cornerRadius:8 };
+
+function buildVanna(key){
+  const price=esPath(key), lvl=SCENARIOS[key].levels, t=vannaTouches(price,lvl);
+  const cfg={ type:"line",
+    data:{ labels:TIMES, datasets:[
+      { label:"Strefa oporu", data:TIMES.map(()=>lvl.res), borderColor:"rgba(239,68,68,.45)", borderDash:[6,6], borderWidth:1, pointRadius:0, fill:false, order:5 },
+      { label:"Strefa wsparcia", data:TIMES.map(()=>lvl.sup), borderColor:"rgba(34,197,94,.45)", borderDash:[6,6], borderWidth:1, pointRadius:0, fill:false, order:5 },
+      { label:"Cena ES", data:price, borderColor:"#38bdf8", backgroundColor:"rgba(56,189,248,.10)", borderWidth:2.2, tension:.35, pointRadius:0, fill:true, order:3 },
+      { label:"Wsparcie (MM kupuje)", data:t.sup, showLine:false, pointRadius:5.5, pointBackgroundColor:"#22c55e", pointBorderColor:"#0a1020", pointBorderWidth:1.5, order:1 },
+      { label:"Opór (MM sprzedaje)", data:t.res, showLine:false, pointRadius:5.5, pointBackgroundColor:"#ef4444", pointBorderColor:"#0a1020", pointBorderWidth:1.5, order:1 }
+    ]},
+    options:{ ...noLegend, scales:baseScales("Cena ES"),
+      plugins:{ legend:{display:false}, tooltip:{...tooltipStyle, callbacks:{ label:(c)=> c.dataset.label+": "+(c.parsed.y??"")} } } }
+  };
+  return cfg;
+}
+
+function buildCharm(key){
+  const mark=SCENARIOS[key].dteMark;
+  const markIdx=DTE.indexOf(mark);
+  const markData=DTE.map((d,i)=> i===markIdx ? CHARM_ATM[i] : null);
+  const cfg={ type:"line",
+    data:{ labels:DTE.map(d=>d+" DTE"), datasets:[
+      { label:"ATM", data:CHARM_ATM, borderColor:"#f59e0b", backgroundColor:"rgba(245,158,11,.10)", borderWidth:2.4, tension:.4, pointRadius:0, fill:true, order:2 },
+      { label:"OTM", data:CHARM_OTM, borderColor:"#818cf8", borderWidth:2.2, tension:.4, pointRadius:0, fill:false, order:2 },
+      { label:"Aktualny DTE", data:markData, showLine:false, pointRadius:7, pointBackgroundColor:"#38bdf8", pointBorderColor:"#0a1020", pointBorderWidth:2, order:1 }
+    ]},
+    options:{ ...noLegend, scales:baseScales("Charm / gamma"),
+      plugins:{ legend:{display:false}, tooltip:{...tooltipStyle} } }
+  };
+  return cfg;
+}
+
+function buildPressure(key){
+  const vals=pressure(key);
+  const cfg={ type:"bar",
+    data:{ labels:LEVELS.map(String), datasets:[
+      { label:"Presja MM", data:vals,
+        backgroundColor:vals.map(v=> v>=0 ? "rgba(34,197,94,.72)" : "rgba(239,68,68,.72)"),
+        borderColor:vals.map(v=> v>=0 ? "#22c55e" : "#ef4444"), borderWidth:1, borderRadius:4 }
+    ]},
+    options:{ indexAxis:"y", ...noLegend,
+      scales:{ x:{grid:{color:grid}, title:{display:true,text:"← sprzedaż   ·   kupno →",color:"#6b7689"}},
+               y:{grid:{color:grid}, title:{display:true,text:"Poziom ES",color:"#6b7689"}} },
+      plugins:{ legend:{display:false}, tooltip:{...tooltipStyle,
+        callbacks:{ label:(c)=> (c.parsed.x>=0?"Buy ":"Sell ")+Math.abs(c.parsed.x) } } } }
+  };
+  return cfg;
+}
+
+function buildGex(key){
+  const price=esPath(key), mag=gexLevel(key);
+  const cfg={ type:"line",
+    data:{ labels:TIMES, datasets:[
+      { label:"Strefa GEX Max", data:mag, borderColor:"#818cf8", borderDash:[7,5], borderWidth:1.6, pointRadius:0, fill:false, order:2 },
+      { label:"Cena ES", data:price, borderColor:"#38bdf8", backgroundColor:"rgba(56,189,248,.08)", borderWidth:2.2, tension:.35, pointRadius:0, fill:true, order:1 }
+    ]},
+    options:{ ...noLegend, scales:baseScales("Cena ES"),
+      plugins:{ legend:{display:false}, tooltip:{...tooltipStyle} } }
+  };
+  return cfg;
+}
+
+function renderCharts(key){
+  const defs={ chartVanna:buildVanna(key), chartCharm:buildCharm(key), chartPressure:buildPressure(key), chartGex:buildGex(key) };
+  for(const id in defs){
+    if(charts[id]) charts[id].destroy();
+    charts[id]=new Chart(document.getElementById(id).getContext("2d"), defs[id]);
+  }
+}
+
+/* ============================================================
+   RENDEROWANIE UI (tabs, KPI, sequence)
+   ============================================================ */
+function renderScenarioTabs(active){
+  const el=document.getElementById("scenarios"); el.innerHTML="";
+  Object.entries(SCENARIOS).forEach(([k,s])=>{
+    const b=document.createElement("button");
+    b.className="scn"; b.setAttribute("role","tab");
+    b.setAttribute("aria-selected", k===active ? "true":"false");
+    b.innerHTML=`<div class="emoji">${s.emoji}</div><div class="scn-name">${s.name}</div><div class="scn-sub">${s.sub}</div>`;
+    b.onclick=()=>select(k);
+    el.appendChild(b);
+  });
+  const live=document.createElement("button");
+  live.className="scn live"; live.setAttribute("role","tab");
+  live.setAttribute("aria-selected", active==="live" ? "true":"false");
+  live.innerHTML=`<div class="emoji">🔴</div><div class="scn-name">Na żywo</div><div class="scn-sub">SPX · realne greeki</div>`;
+  live.onclick=()=>select("live");
+  el.appendChild(live);
+}
+
+function renderKpis(key){
+  const s=SCENARIOS[key], el=document.getElementById("kpis");
+  const cards=[
+    ["Scenariusz", `<span class="pill ${pillTone(key)}">${s.name}</span>`],
+    ["Vanna flow", `<span class="pill ${s.kpi.vanna[1]}">${s.kpi.vanna[0]}</span>`],
+    ["Charm", `<span class="pill ${s.kpi.charm[1]}">${s.kpi.charm[0]}</span>`],
+    ["MM akcja", `<span class="pill ${s.kpi.mm[1]}">${s.kpi.mm[0]}</span>`],
+    ["Charakter rynku", `<span class="pill ${s.kpi.rynek[1]}">${s.kpi.rynek[0]}</span>`]
+  ];
+  el.innerHTML=cards.map(c=>`<div class="kpi"><div class="k-label">${c[0]}</div><div class="k-value">${c[1]}</div></div>`).join("");
+}
+function pillTone(key){ return {normalny:"cyan",rally:"red",dump:"green",expiry:"violet"}[key]; }
+
+function renderSequence(key){
+  const s=SCENARIOS[key];
+  document.getElementById("seqTitle").textContent=s.seqTitle;
+  document.getElementById("seqHint").textContent="GEX "+s.gexSign;
+  const track=document.getElementById("seqTrack"); track.innerHTML="";
+  s.seq.forEach((step,i)=>{
+    const d=document.createElement("div"); d.className="seq-step";
+    d.innerHTML=`<div class="seq-node">${i+1}</div><div class="seq-text">${step}</div>`;
+    track.appendChild(d);
+  });
+}
+
+/* ============================================================
+   STAN + INICJALIZACJA
+   ============================================================ */
+/* ---- etykiety kart wykresów (przełączanie Edukacja / Na żywo) ---- */
+const CARDS=[...document.querySelectorAll(".chart-card")];
+const ORIG=CARDS.map(c=>({t:c.querySelector(".chart-title").textContent,
+                          d:c.querySelector(".chart-desc").textContent,
+                          legend:c.querySelector(".legend").innerHTML}));
+function setCard(i,t,d){ CARDS[i].querySelector(".chart-title").textContent=t; CARDS[i].querySelector(".chart-desc").textContent=d; }
+function setLegend(i,html){ CARDS[i].querySelector(".legend").innerHTML=html; }
+function restoreCardLabels(){ CARDS.forEach((c,i)=>{ c.querySelector(".chart-title").textContent=ORIG[i].t; c.querySelector(".chart-desc").textContent=ORIG[i].d; c.querySelector(".legend").innerHTML=ORIG[i].legend; }); }
+function setSeqHint(t){ document.getElementById("seqHint").textContent=t; }
+
+/* ============================================================
+   TRYB NA ŻYWO — realne greeki SPX (CBOE, ~15 min opóźnienia)
+   Dane z data/exposures.json (skrypt data/fetch_exposures.py)
+   ============================================================ */
+let liveData=null;
+
+async function renderLive(){
+  setSeqHint("ładowanie danych…");
+  if(!liveData){
+    try{ const r=await fetch("data/exposures.json?t="+Date.now(),{cache:"no-store"}); if(!r.ok) throw 0; liveData=await r.json(); }
+    catch(e){ liveError(); return; }
+  }
+  if(current!=="live") return;                 // użytkownik przełączył w międzyczasie
+  const d=liveData;
+  renderLiveKpis(d); renderLiveSequence(d); setLiveCardLabels(); renderLiveCharts(d);
+  setSeqHint(d.source+" · "+d.fetched_at);
+}
+
+function liveError(){
+  document.getElementById("kpis").innerHTML=
+    '<div class="kpi" style="grid-column:1/-1"><div class="k-label">Tryb na żywo · brak danych</div>'+
+    '<div class="k-value" style="font-size:13px;font-weight:500;color:#ffce7a;line-height:1.55">'+
+    'Nie znaleziono <b>data/exposures.json</b>. Uruchom <b>python3 data/fetch_exposures.py</b>, '+
+    'a dashboard otwórz przez serwer (np. http://localhost:8090) — nie przez file://.</div></div>';
+  document.getElementById("seqTitle").textContent="Tryb na żywo — brak danych";
+  document.getElementById("seqTrack").innerHTML=""; setSeqHint("");
+  for(const id in charts){ if(charts[id]){ charts[id].destroy(); charts[id]=null; } }
+}
+
+function renderLiveKpis(d){
+  const reg=d.regime==="positive";
+  const cards=[
+    ["Instrument",`<span class="pill red">🔴 SPX · na żywo</span>`],
+    ["Spot",d.spot.toLocaleString("pl-PL")],
+    ["Reżim GEX",`<span class="pill ${reg?"green":"red"}">${reg?"Dodatni · pinning":"Ujemny · akceleracja"}</span>`],
+    ["Gamma flip (proxy)",`<span class="pill amber">${d.gamma_flip}</span>`],
+    ["Call / Put wall",`<span class="pill cyan">${d.call_wall} / ${d.put_wall}</span>`]
+  ];
+  document.getElementById("kpis").innerHTML=cards.map(c=>`<div class="kpi"><div class="k-label">${c[0]}</div><div class="k-value">${c[1]}</div></div>`).join("");
+}
+
+function renderLiveSequence(d){
+  const above=d.spot>=d.gamma_flip;
+  const regTxt=d.regime==="positive"
+    ? "Dodatnia gamma → MM sprzedaje rajdy / kupuje dołki (wygasza ruchy)"
+    : "Ujemna gamma → MM wzmacnia trend (każdy tick amplifikowany)";
+  const steps=[
+    `Spot ${d.spot} ${above?"powyżej":"poniżej"} gamma flip (${d.gamma_flip})`,
+    regTxt,
+    `Call wall ${d.call_wall} — magnes/opór (duże OI calli)`,
+    `Put wall ${d.put_wall} — wsparcie (duże OI putów)`,
+    above?`Zejście pod ${d.gamma_flip} → wejście w ujemną gammę (akceleracja)`
+         :`Powrót nad ${d.gamma_flip} → dodatnia gamma (pinning)`
+  ];
+  document.getElementById("seqTitle").textContent=
+    `SPX na żywo — ${d.contracts_used} kontraktów, ${d.expiries_used.length} ekspiracji ≤ ${d.dte_max} DTE`;
+  const track=document.getElementById("seqTrack"); track.innerHTML="";
+  steps.forEach((s,i)=>{ const el=document.createElement("div"); el.className="seq-step";
+    el.innerHTML=`<div class="seq-node">${i+1}</div><div class="seq-text">${s}</div>`; track.appendChild(el); });
+}
+
+function setLiveCardLabels(){
+  setCard(0,"Vanna po strike · SPX","Skumulowana ekspozycja vanny dealerów wg strike. Zmiana znaku blisko spotu = poziom flip (reakcja przy zmianie IV).");
+  setCard(1,"Charm po strike · SPX","Ekspozycja charm wg strike — gdzie delta dealerów „ucieka” z upływem czasu. Najsilniejsza przy ATM i bliskich ekspiracjach.");
+  setCard(2,"GEX po strike · SPX","Ekspozycja gamma dealerów (mln $/1%). Szczyt dodatni = call wall, najniższy = put wall. Dodatni GEX = pinning.");
+  setCard(3,"Skumulowany GEX vs strike","Suma narastająca gammy — przecięcie zera to proxy gamma flip, czyli granica między reżimem dodatnim a ujemnym.");
+  const keyBars='<span><i style="background:#22c55e"></i> dodatnia</span><span><i style="background:#ef4444"></i> ujemna</span>';
+  setLegend(0,keyBars); setLegend(1,keyBars); setLegend(2,keyBars);
+  setLegend(3,'<span><i style="background:#38bdf8"></i> skumulowany GEX</span>');
+}
+
+function liveWindow(d){
+  const lo=d.spot*0.955, hi=d.spot*1.045, bin=25, map=new Map();
+  d.strikes.forEach((K,i)=>{ if(K<lo||K>hi) return;
+    const b=Math.round(K/bin)*bin; const m=map.get(b)||{gex:0,vanna:0,charm:0};
+    m.gex+=d.gex[i]; m.vanna+=d.vanna[i]; m.charm+=d.charm[i]; map.set(b,m); });
+  const ks=[...map.keys()].sort((a,b)=>a-b);
+  return {ks, gex:ks.map(k=>+map.get(k).gex.toFixed(1)),
+          vanna:ks.map(k=>+map.get(k).vanna.toFixed(1)),
+          charm:ks.map(k=>+map.get(k).charm.toFixed(1))};
+}
+
+function hbar(labels,vals,xtitle){
+  return {type:"bar",
+    data:{labels:labels.map(String),datasets:[{data:vals,
+      backgroundColor:vals.map(v=>v>=0?"rgba(34,197,94,.72)":"rgba(239,68,68,.72)"),
+      borderColor:vals.map(v=>v>=0?"#22c55e":"#ef4444"),borderWidth:1,borderRadius:3}]},
+    options:{indexAxis:"y",...noLegend,
+      scales:{x:{grid:{color:grid},title:{display:true,text:xtitle,color:"#6b7689"}},
+              y:{grid:{color:grid},title:{display:true,text:"Strike",color:"#6b7689"},ticks:{autoSkip:true,maxTicksLimit:14}}},
+      plugins:{legend:{display:false},tooltip:{...tooltipStyle}}}};
+}
+
+function renderLiveCharts(d){
+  const w=liveWindow(d);
+  let run=0; const cum=w.gex.map(v=>+(run+=v).toFixed(1));
+  const defs={
+    chartVanna:hbar(w.ks,w.vanna,"Vanna (mln $)"),
+    chartCharm:hbar(w.ks,w.charm,"Charm (mln $)"),
+    chartPressure:hbar(w.ks,w.gex,"GEX (mln $ / 1%)"),
+    chartGex:{type:"line",
+      data:{labels:w.ks.map(String),datasets:[
+        {label:"Skumulowany GEX",data:cum,borderColor:"#38bdf8",backgroundColor:"rgba(56,189,248,.10)",borderWidth:2.2,tension:.25,pointRadius:0,fill:true}]},
+      options:{...noLegend,
+        scales:{x:{grid:{color:grid},title:{display:true,text:"Strike",color:"#6b7689"},ticks:{autoSkip:true,maxTicksLimit:10}},
+                y:{grid:{color:grid},title:{display:true,text:"Skumulowany GEX",color:"#6b7689"}}},
+        plugins:{legend:{display:false},tooltip:{...tooltipStyle}}}}
+  };
+  for(const id in defs){ if(charts[id]) charts[id].destroy(); charts[id]=new Chart(document.getElementById(id).getContext("2d"),defs[id]); }
+}
+
+/* ============================================================
+   STAN + INICJALIZACJA
+   ============================================================ */
+let current="normalny";
+function select(key){
+  current=key;
+  renderScenarioTabs(key);
+  if(key==="live"){ renderLive(); return; }
+  restoreCardLabels();
+  renderKpis(key); renderSequence(key); renderCharts(key);
+}
+
+document.getElementById("year").textContent="© "+new Date().getFullYear();
+select(current);
+</script>
+</body>
+</html>
